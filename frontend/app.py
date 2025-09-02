@@ -36,6 +36,7 @@ BACKEND_URL = f'http://container_backend:{os.getenv("BACKEND_PORT")}/docker'
 IMAGE_DEFAULT = f'/usr/src/app/image/sp5rk.png'
 VIDEO_DEFAULT = f'/usr/src/app/video/napoli.mp4'
 REQUEST_TIMEOUT = 300
+CONTAINER_RUNNING = 'TEXT'
 
 def wait_for_backend():
     start_time = time.time()
@@ -974,11 +975,32 @@ def audio_transcribe(audio_model,audio_path,audio_device,audio_compute_type):
 
 
 
-def image_generate(image_model,image_prompt,image_device,image_compute_type):  
+def image_generate(image_model,image_prompt,image_device,image_compute_type):
+    GLOBAL CONTAINER_RUNNING 
     try:
         print(f'[image_generate] starting ...')
         logging.info(f'[image_generate] starting ...')
-      
+
+        
+        print(f'[image_generate] CONTAINER_RUNNING: {CONTAINER_RUNNING} ...')
+        logging.info(f'[image_generate] CONTAINER_RUNNING: {CONTAINER_RUNNING} ...')
+        if CONTAINER_RUNNING != 'IMAGE':
+
+            print(f'[image_generate] IMAGE IS NOT RUNNING ... STOPPING ALL ...')
+            logging.info(f'[image_generate] IMAGE IS NOT RUNNING ... STOPPING ALL ...')
+            backend_stopall_response = requests.post(BACKEND_URL, json={
+                "method":"stopall"
+            }, timeout=60)
+            print(f'[image_generate] backend_stopall_response: {backend_stopall_response} ...')
+            logging.info(f'[image_generate] backend_stopall_response: {backend_stopall_response} ...')
+            res_json = response.json()
+            if res_json["result_status"] == 200:
+                print(f'[image_generate] res_json["result_status"] == 200')
+                logging.info(f'[image_generate] res_json["result_status"] == 200')
+                CONTAINER_RUNNING = 'IMAGE'
+
+
+
         IMAGE_URL = f'http://container_image:{os.getenv("IMAGE_PORT")}/generate'
 
         print(f'[image_generate] IMAGE_URL ... {IMAGE_URL}')
@@ -2113,18 +2135,6 @@ def create_app():
 
 
 
-        with gr.Accordion(("System Stats"), open=True) as acc_system_stats:
-            with gr.Accordion(("GPU information"), open=True) as acc_gpu_dataframe:
-                gpu_dataframe = gr.Dataframe()
-            with gr.Accordion(("Disk information"), open=False) as acc_disk_dataframe:
-                disk_dataframe = gr.Dataframe()
-            with gr.Accordion(("vLLM information"), open=False) as acc_vllm_dataframe:
-                vllm_dataframe = gr.Dataframe()
-            with gr.Accordion(("fish information"), open=False) as acc_fish_dataframe:
-                fish_dataframe = gr.Dataframe()
-
-
-
 
 
   
@@ -2145,7 +2155,7 @@ def create_app():
                     output_prompt = gr.Textbox(label="Prompt Output", lines=4, show_label=False)
                 with gr.Row(visible=True) as row_vllm_prompt:
                     with gr.Column(scale=1):
-                        with gr.Accordion(("Settings"), open=True, visible=True) as acc_prompt:
+                        with gr.Accordion(("Settings"), open=False, visible=True) as acc_prompt:
 
                             llm_prompt_components = PromptComponents(
                                 vllmcontainer=gr.Radio(["container_vllm_xoo", "container_vllm_oai", "Create New"], value="container_vllm_xoo", show_label=False, info="Select a vllms_prompt or create a new one. Where?", visible=False),
@@ -2178,7 +2188,10 @@ def create_app():
                             audio_output = gr.Textbox(label="Transcription", lines=8)
                         with gr.Row() as row_audio_transcribe:
                             audio_transcribe_btn = gr.Button("Audio Transcribe")
-                        
+
+
+
+
             with gr.TabItem("Image", id=2):
                 with gr.Row(visible=True) as row_image_prompt:
                     image_prompt = gr.Textbox(placeholder=f'Two dragons fighting in space', value=f'Two dragons fighting in space', label="Image prompt", show_label=False, visible=True, lines=2)
@@ -2288,8 +2301,49 @@ def create_app():
             video_output
         )
 
-        # aaaa
+####################################################
 
+
+
+
+
+        with gr.Accordion(("System Stats"), open=True) as acc_system_stats:
+            with gr.Accordion(("GPU information"), open=True) as acc_gpu_dataframe:
+                gpu_dataframe = gr.Dataframe()
+            with gr.Accordion(("Disk information"), open=False) as acc_disk_dataframe:
+                disk_dataframe = gr.Dataframe()
+            with gr.Accordion(("vLLM information"), open=False) as acc_vllm_dataframe:
+                vllm_dataframe = gr.Dataframe()
+            with gr.Accordion(("fish information"), open=False) as acc_fish_dataframe:
+                fish_dataframe = gr.Dataframe()
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+###################################################################
         
         txt_lambda_log_helper = gr.Textbox(value="logs", visible=False)
         txt_lambda_start_helper = gr.Textbox(value="start", visible=False)

@@ -703,11 +703,19 @@ async def fndocker(request: Request):
             req_container = client.containers.get(req_data["model"])
             req_container.stop()
             return JSONResponse({"result": 200})
+            
 
-        if req_data["method"] == "start":
-            req_container = client.containers.get(req_data["model"])
-            req_container.start()
-            return JSONResponse({"result": 200})
+        if req_data["method"] == "stopall":
+            print(f' * ! * ! * trying to stop all containers 200 or 520 ....   ')
+            res_stop_vllm_container = await stop_vllm_container()
+            print(f' * ! * ! * trying to stop all containers res: {res_stop_vllm_container}  ')
+
+            if res_stop_vllm_container == 200:
+                print(f' * ! * ! * trying to stop all containers res == 200')
+                return JSONResponse({"result_status": 200, "result_data": f'{res_stop_vllm_container}'})
+            else:
+                print(f' * ! * ! * trying to stop all containers res != 200')
+                return JSONResponse({"result_status": 520, "result_data": f'ERRRRRR'})
 
         if req_data["method"] == "load":
             try:
