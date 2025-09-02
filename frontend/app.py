@@ -975,13 +975,12 @@ def audio_transcribe(audio_model,audio_path,audio_device,audio_compute_type):
 
 
 
-def image_generate(image_model,image_prompt,image_device,image_compute_type):
+async def image_generate(image_model,image_prompt,image_device,image_compute_type):
+    print(f'[image_generate] starting ...')
+    logging.info(f'[image_generate] starting ...')
     global CONTAINER_RUNNING 
     try:
-        print(f'[image_generate] starting ...')
-        logging.info(f'[image_generate] starting ...')
 
-        
         print(f'[image_generate] CONTAINER_RUNNING: {CONTAINER_RUNNING} ...')
         logging.info(f'[image_generate] CONTAINER_RUNNING: {CONTAINER_RUNNING} ...')
         if CONTAINER_RUNNING != 'IMAGE':
@@ -1024,7 +1023,7 @@ def image_generate(image_model,image_prompt,image_device,image_compute_type):
                 print(f'[image_generate] >> status: "ok" ... starting to generate image .... ')
                 logging.info(f'[image_generate] >> status: "ok" ... starting to generate image .... ')
       
-                response = requests.post(IMAGE_URL, json={
+                response = await requests.post(IMAGE_URL, json={
                     "method": "generate_image",
                     "image_model": image_model,
                     "image_prompt": image_prompt,
