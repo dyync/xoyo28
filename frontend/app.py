@@ -987,7 +987,7 @@ async def image_generate(image_model,image_prompt,image_device,image_compute_typ
 
             print(f'[image_generate] IMAGE IS NOT RUNNING ... STOPPING ALL ...')
             logging.info(f'[image_generate] IMAGE IS NOT RUNNING ... STOPPING ALL ...')
-            backend_stopall_response = requests.post(BACKEND_URL, json={
+            backend_stopall_response = await requests.post(BACKEND_URL, json={
                 "method":"stopall"
             }, timeout=60)
             print(f'[image_generate] backend_stopall_response: {backend_stopall_response} ...')
